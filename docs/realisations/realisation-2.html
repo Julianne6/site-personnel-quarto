@@ -4096,8 +4096,7 @@ letter-spacing: 0;
     <h2 id="toc-title">Sur cette page</h2>
    
   <ul>
-  <li><a href="#tableau-format-large" id="toc-tableau-format-large" class="nav-link active" data-scroll-target="#tableau-format-large">Tableau (format large)</a></li>
-  <li><a href="#tableau-format-long" id="toc-tableau-format-long" class="nav-link" data-scroll-target="#tableau-format-long">Tableau (format long)</a></li>
+  <li><a href="#tableau-format-long" id="toc-tableau-format-long" class="nav-link active" data-scroll-target="#tableau-format-long">Tableau (format long)</a></li>
   <li><a href="#figure" id="toc-figure" class="nav-link" data-scroll-target="#figure">Figure</a></li>
   </ul>
 </nav>
@@ -4137,337 +4136,68 @@ letter-spacing: 0;
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Importation des données de cancer</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>localisation_cancer_combine <span class="ot">&lt;-</span> <span class="st">&quot;data/donnees_cancer.csv&quot;</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>filenames <span class="ot">&lt;-</span> <span class="fu">list.files</span>(<span class="st">&quot;data&quot;</span>, <span class="at">include.dirs =</span> <span class="cn">FALSE</span>, <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">pattern =</span> <span class="st">&quot;region.*.csv&quot;</span>)</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>data_list <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">file.path</span>(<span class="st">&quot;data&quot;</span>, filenames), <span class="at">FUN =</span> read_csv, <span class="at">locale =</span> <span class="fu">locale</span>(<span class="at">decimal_mark =</span> <span class="st">&quot;,&quot;</span>))</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Jointure des données</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>taux_cancer <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">annee =</span> <span class="fu">seq</span>(<span class="dv">2015</span>, <span class="dv">2025</span>)</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>taux_cancer <span class="ot">&lt;-</span> <span class="fu">reduce</span>(</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  data_list,</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="cf">function</span>(acc, csv) {</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">colnames</span>(csv) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;annee&quot;</span>, <span class="st">&quot;taux_reel&quot;</span>, <span class="st">&quot;taux_projete&quot;</span>)</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    csv <span class="ot">&lt;-</span> csv <span class="sc">|&gt;</span></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>      <span class="fu">mutate</span>(</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        <span class="at">taux_utile =</span> <span class="fu">ifelse</span>(annee <span class="sc">==</span> <span class="dv">2025</span>, taux_projete, taux_reel)</span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>      )</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">left_join</span>(</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>      acc,</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(csv, annee, taux_utile), </span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>      <span class="at">by =</span> <span class="st">&quot;annee&quot;</span></span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  },</span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="at">.init =</span> taux_cancer</span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(taux_cancer) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;annee&quot;</span>, <span class="fu">seq</span>(<span class="dv">1</span>,<span class="dv">16</span>))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(<span class="fu">file.path</span>(localisation_cancer_combine))){</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  filenames <span class="ot">&lt;-</span> <span class="fu">list.files</span>(<span class="st">&quot;data&quot;</span>, <span class="at">include.dirs =</span> <span class="cn">FALSE</span>, <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">pattern =</span> <span class="st">&quot;region.*.csv&quot;</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  data_list <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">file.path</span>(<span class="st">&quot;data&quot;</span>, filenames), <span class="at">FUN =</span> read_csv, <span class="at">locale =</span> <span class="fu">locale</span>(<span class="at">decimal_mark =</span> <span class="st">&quot;,&quot;</span>))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Jointure des données</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  taux_cancer <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">annee =</span> <span class="fu">seq</span>(<span class="dv">2015</span>, <span class="dv">2025</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  taux_cancer <span class="ot">&lt;-</span> <span class="fu">reduce</span>(</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    data_list,</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">function</span>(acc, csv) {</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>      <span class="fu">colnames</span>(csv) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;annee&quot;</span>, <span class="st">&quot;taux_reel&quot;</span>, <span class="st">&quot;taux_projete&quot;</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>      csv <span class="ot">&lt;-</span> csv <span class="sc">|&gt;</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        <span class="fu">mutate</span>(</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>          <span class="at">taux_utile =</span> <span class="fu">ifelse</span>(annee <span class="sc">==</span> <span class="dv">2025</span>, taux_projete, taux_reel)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>      <span class="fu">left_join</span>(</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        acc,</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>        <span class="fu">select</span>(csv, annee, taux_utile),</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>        <span class="at">by =</span> <span class="st">&quot;annee&quot;</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">.init =</span> taux_cancer</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">colnames</span>(taux_cancer) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;annee&quot;</span>, <span class="fu">seq</span>(<span class="dv">1</span>,<span class="dv">16</span>))</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Mise en forme longue</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>  taux_long <span class="ot">&lt;-</span> taux_cancer <span class="sc">|&gt;</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pivot_longer</span>(</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>      <span class="at">cols =</span> <span class="fu">as.character</span>(<span class="fu">seq</span>(<span class="dv">1</span>, <span class="dv">16</span>)),</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>      <span class="at">names_to =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>      <span class="at">values_to =</span> <span class="st">&quot;taux&quot;</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Écriture du csv</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write_csv</span>(taux_long, localisation_cancer_combine)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="st">&quot;Fusion données cancer déjà faite.&quot;</span>)</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>  taux_long <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(localisation_cancer_combine)</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-</div>
-<section id="tableau-format-large" class="level2">
-<h2 class="anchored" data-anchor-id="tableau-format-large">Tableau (format large)</h2>
-<p>Le <a href="#tbl-taux" class="quarto-xref">tableau 1</a> montre les taux d’incidence de cancer (/100 000) de 2015 à 2024.</p>
-<div class="cell">
-<details class="code-fold">
-<summary>Afficher le code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(taux_cancer, <span class="at">digits =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div id="tbl-taux" class="cell quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-taux-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tableau 1: Taux de cancer par année et par région
-</figcaption>
-<div aria-describedby="tbl-taux-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output-display">
-<table class="cell caption-top table table-sm table-striped small">
-<colgroup>
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: right;">annee</th>
-<th style="text-align: right;">1</th>
-<th style="text-align: right;">2</th>
-<th style="text-align: right;">3</th>
-<th style="text-align: right;">4</th>
-<th style="text-align: right;">5</th>
-<th style="text-align: right;">6</th>
-<th style="text-align: right;">7</th>
-<th style="text-align: right;">8</th>
-<th style="text-align: right;">9</th>
-<th style="text-align: right;">10</th>
-<th style="text-align: right;">11</th>
-<th style="text-align: right;">12</th>
-<th style="text-align: right;">13</th>
-<th style="text-align: right;">14</th>
-<th style="text-align: right;">15</th>
-<th style="text-align: right;">16</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: right;">2015</td>
-<td style="text-align: right;">105.1</td>
-<td style="text-align: right;">127.6</td>
-<td style="text-align: right;">125.2</td>
-<td style="text-align: right;">134.3</td>
-<td style="text-align: right;">125.2</td>
-<td style="text-align: right;">109.6</td>
-<td style="text-align: right;">149.1</td>
-<td style="text-align: right;">142.6</td>
-<td style="text-align: right;">180.9</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">149.7</td>
-<td style="text-align: right;">116.6</td>
-<td style="text-align: right;">117.7</td>
-<td style="text-align: right;">161.2</td>
-<td style="text-align: right;">151.3</td>
-<td style="text-align: right;">117.6</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">2016</td>
-<td style="text-align: right;">120.1</td>
-<td style="text-align: right;">124.1</td>
-<td style="text-align: right;">126.8</td>
-<td style="text-align: right;">125.9</td>
-<td style="text-align: right;">126.1</td>
-<td style="text-align: right;">114.5</td>
-<td style="text-align: right;">137.1</td>
-<td style="text-align: right;">145.1</td>
-<td style="text-align: right;">149.6</td>
-<td style="text-align: right;">205.6</td>
-<td style="text-align: right;">147.6</td>
-<td style="text-align: right;">122.1</td>
-<td style="text-align: right;">126.0</td>
-<td style="text-align: right;">156.9</td>
-<td style="text-align: right;">139.8</td>
-<td style="text-align: right;">124.4</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">2017</td>
-<td style="text-align: right;">132.9</td>
-<td style="text-align: right;">127.6</td>
-<td style="text-align: right;">122.9</td>
-<td style="text-align: right;">125.4</td>
-<td style="text-align: right;">132.7</td>
-<td style="text-align: right;">118.5</td>
-<td style="text-align: right;">130.8</td>
-<td style="text-align: right;">139.6</td>
-<td style="text-align: right;">163.6</td>
-<td style="text-align: right;">113.9</td>
-<td style="text-align: right;">164.1</td>
-<td style="text-align: right;">118.5</td>
-<td style="text-align: right;">130.3</td>
-<td style="text-align: right;">151.0</td>
-<td style="text-align: right;">157.0</td>
-<td style="text-align: right;">134.3</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">2018</td>
-<td style="text-align: right;">112.6</td>
-<td style="text-align: right;">134.5</td>
-<td style="text-align: right;">118.4</td>
-<td style="text-align: right;">131.8</td>
-<td style="text-align: right;">128.5</td>
-<td style="text-align: right;">112.4</td>
-<td style="text-align: right;">145.2</td>
-<td style="text-align: right;">145.8</td>
-<td style="text-align: right;">165.4</td>
-<td style="text-align: right;">106.0</td>
-<td style="text-align: right;">156.7</td>
-<td style="text-align: right;">119.9</td>
-<td style="text-align: right;">119.2</td>
-<td style="text-align: right;">151.8</td>
-<td style="text-align: right;">154.5</td>
-<td style="text-align: right;">122.3</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">2019</td>
-<td style="text-align: right;">123.0</td>
-<td style="text-align: right;">149.9</td>
-<td style="text-align: right;">118.0</td>
-<td style="text-align: right;">137.9</td>
-<td style="text-align: right;">122.4</td>
-<td style="text-align: right;">112.8</td>
-<td style="text-align: right;">141.1</td>
-<td style="text-align: right;">134.1</td>
-<td style="text-align: right;">166.9</td>
-<td style="text-align: right;">171.6</td>
-<td style="text-align: right;">158.9</td>
-<td style="text-align: right;">111.8</td>
-<td style="text-align: right;">125.8</td>
-<td style="text-align: right;">152.9</td>
-<td style="text-align: right;">162.3</td>
-<td style="text-align: right;">126.7</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">2020</td>
-<td style="text-align: right;">117.4</td>
-<td style="text-align: right;">135.9</td>
-<td style="text-align: right;">108.6</td>
-<td style="text-align: right;">131.7</td>
-<td style="text-align: right;">119.5</td>
-<td style="text-align: right;">98.8</td>
-<td style="text-align: right;">127.0</td>
-<td style="text-align: right;">126.8</td>
-<td style="text-align: right;">135.8</td>
-<td style="text-align: right;">143.7</td>
-<td style="text-align: right;">132.1</td>
-<td style="text-align: right;">103.0</td>
-<td style="text-align: right;">109.5</td>
-<td style="text-align: right;">138.9</td>
-<td style="text-align: right;">139.2</td>
-<td style="text-align: right;">121.3</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">2021</td>
-<td style="text-align: right;">113.5</td>
-<td style="text-align: right;">116.7</td>
-<td style="text-align: right;">115.6</td>
-<td style="text-align: right;">127.8</td>
-<td style="text-align: right;">127.8</td>
-<td style="text-align: right;">107.7</td>
-<td style="text-align: right;">133.4</td>
-<td style="text-align: right;">143.3</td>
-<td style="text-align: right;">160.0</td>
-<td style="text-align: right;">106.0</td>
-<td style="text-align: right;">158.3</td>
-<td style="text-align: right;">110.8</td>
-<td style="text-align: right;">113.2</td>
-<td style="text-align: right;">146.5</td>
-<td style="text-align: right;">131.9</td>
-<td style="text-align: right;">115.5</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">2022</td>
-<td style="text-align: right;">113.8</td>
-<td style="text-align: right;">121.2</td>
-<td style="text-align: right;">109.7</td>
-<td style="text-align: right;">138.3</td>
-<td style="text-align: right;">124.2</td>
-<td style="text-align: right;">104.8</td>
-<td style="text-align: right;">147.5</td>
-<td style="text-align: right;">140.2</td>
-<td style="text-align: right;">144.2</td>
-<td style="text-align: right;">127.6</td>
-<td style="text-align: right;">134.5</td>
-<td style="text-align: right;">105.6</td>
-<td style="text-align: right;">115.5</td>
-<td style="text-align: right;">141.3</td>
-<td style="text-align: right;">146.9</td>
-<td style="text-align: right;">122.8</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">2023</td>
-<td style="text-align: right;">125.6</td>
-<td style="text-align: right;">133.3</td>
-<td style="text-align: right;">108.7</td>
-<td style="text-align: right;">138.0</td>
-<td style="text-align: right;">119.0</td>
-<td style="text-align: right;">102.6</td>
-<td style="text-align: right;">135.6</td>
-<td style="text-align: right;">140.0</td>
-<td style="text-align: right;">161.6</td>
-<td style="text-align: right;">157.4</td>
-<td style="text-align: right;">159.1</td>
-<td style="text-align: right;">101.8</td>
-<td style="text-align: right;">119.5</td>
-<td style="text-align: right;">144.2</td>
-<td style="text-align: right;">144.6</td>
-<td style="text-align: right;">118.4</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">2024</td>
-<td style="text-align: right;">112.4</td>
-<td style="text-align: right;">136.2</td>
-<td style="text-align: right;">102.8</td>
-<td style="text-align: right;">137.1</td>
-<td style="text-align: right;">117.2</td>
-<td style="text-align: right;">98.9</td>
-<td style="text-align: right;">129.9</td>
-<td style="text-align: right;">133.9</td>
-<td style="text-align: right;">146.4</td>
-<td style="text-align: right;">117.8</td>
-<td style="text-align: right;">144.6</td>
-<td style="text-align: right;">106.8</td>
-<td style="text-align: right;">106.8</td>
-<td style="text-align: right;">138.1</td>
-<td style="text-align: right;">140.3</td>
-<td style="text-align: right;">115.4</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">2025</td>
-<td style="text-align: right;">113.8</td>
-<td style="text-align: right;">124.2</td>
-<td style="text-align: right;">104.2</td>
-<td style="text-align: right;">140.9</td>
-<td style="text-align: right;">118.2</td>
-<td style="text-align: right;">100.1</td>
-<td style="text-align: right;">137.5</td>
-<td style="text-align: right;">133.5</td>
-<td style="text-align: right;">148.5</td>
-<td style="text-align: right;">131.6</td>
-<td style="text-align: right;">152.0</td>
-<td style="text-align: right;">109.0</td>
-<td style="text-align: right;">109.1</td>
-<td style="text-align: right;">140.7</td>
-<td style="text-align: right;">141.9</td>
-<td style="text-align: right;">115.7</td>
-</tr>
-</tbody>
-</table>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] &quot;Fusion données cancer déjà faite.&quot;</code></pre>
 </div>
 </div>
-</figure>
-</div>
-</div>
-<div class="cell">
-<details class="code-fold">
-<summary>Afficher le code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Mise en forme longue</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>taux_long <span class="ot">&lt;-</span> taux_cancer <span class="sc">|&gt;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols =</span> <span class="fu">as.character</span>(<span class="fu">seq</span>(<span class="dv">1</span>, <span class="dv">16</span>)),</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">&quot;region&quot;</span>,</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">&quot;taux&quot;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  ) </span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Écriture du csv</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(taux_long, localisation_cancer_combine)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-</section>
 <section id="tableau-format-long" class="level2">
 <h2 class="anchored" data-anchor-id="tableau-format-long">Tableau (format long)</h2>
-<p>Le <a href="#tbl-long" class="quarto-xref">tableau 2</a> montre les taux d’incidence de cancer (/100 000) sous format long pour les régions 1 à 5.</p>
+<p>Le <a href="#tbl-long" class="quarto-xref">tableau 1</a> montre les taux d’incidence de cancer (/100 000) sous format long pour les régions 1 à 5.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Afficher le code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>taux_long_reduit <span class="ot">&lt;-</span> taux_long <span class="sc">%&gt;%</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">subset</span>(region <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;1&quot;</span>, <span class="st">&quot;2&quot;</span>, <span class="st">&quot;3&quot;</span>, <span class="st">&quot;4&quot;</span>, <span class="st">&quot;5&quot;</span>)) </span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(taux_long_reduit, <span class="at">digits =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>taux_long_reduit <span class="ot">&lt;-</span> taux_long <span class="sc">%&gt;%</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">subset</span>(region <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;1&quot;</span>, <span class="st">&quot;2&quot;</span>, <span class="st">&quot;3&quot;</span>, <span class="st">&quot;4&quot;</span>, <span class="st">&quot;5&quot;</span>)) </span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(taux_long_reduit, <span class="at">digits =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="tbl-long" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-long-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tableau 2: Taux de cancer du poumon sous format long pour 5 régions
+Tableau 1: Taux de cancer du poumon sous format long pour 5 régions
 </figcaption>
 <div aria-describedby="tbl-long-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -4475,284 +4205,284 @@ Tableau 2: Taux de cancer du poumon sous format long pour 5 régions
 <thead>
 <tr class="header">
 <th style="text-align: right;">annee</th>
-<th style="text-align: left;">region</th>
+<th style="text-align: right;">region</th>
 <th style="text-align: right;">taux</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: right;">2015</td>
-<td style="text-align: left;">1</td>
+<td style="text-align: right;">1</td>
 <td style="text-align: right;">105.1</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2015</td>
-<td style="text-align: left;">2</td>
+<td style="text-align: right;">2</td>
 <td style="text-align: right;">127.6</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2015</td>
-<td style="text-align: left;">3</td>
+<td style="text-align: right;">3</td>
 <td style="text-align: right;">125.2</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2015</td>
-<td style="text-align: left;">4</td>
+<td style="text-align: right;">4</td>
 <td style="text-align: right;">134.3</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2015</td>
-<td style="text-align: left;">5</td>
+<td style="text-align: right;">5</td>
 <td style="text-align: right;">125.2</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2016</td>
-<td style="text-align: left;">1</td>
+<td style="text-align: right;">1</td>
 <td style="text-align: right;">120.1</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2016</td>
-<td style="text-align: left;">2</td>
+<td style="text-align: right;">2</td>
 <td style="text-align: right;">124.1</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2016</td>
-<td style="text-align: left;">3</td>
+<td style="text-align: right;">3</td>
 <td style="text-align: right;">126.8</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2016</td>
-<td style="text-align: left;">4</td>
+<td style="text-align: right;">4</td>
 <td style="text-align: right;">125.9</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2016</td>
-<td style="text-align: left;">5</td>
+<td style="text-align: right;">5</td>
 <td style="text-align: right;">126.1</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2017</td>
-<td style="text-align: left;">1</td>
+<td style="text-align: right;">1</td>
 <td style="text-align: right;">132.9</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2017</td>
-<td style="text-align: left;">2</td>
+<td style="text-align: right;">2</td>
 <td style="text-align: right;">127.6</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2017</td>
-<td style="text-align: left;">3</td>
+<td style="text-align: right;">3</td>
 <td style="text-align: right;">122.9</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2017</td>
-<td style="text-align: left;">4</td>
+<td style="text-align: right;">4</td>
 <td style="text-align: right;">125.4</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2017</td>
-<td style="text-align: left;">5</td>
+<td style="text-align: right;">5</td>
 <td style="text-align: right;">132.7</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2018</td>
-<td style="text-align: left;">1</td>
+<td style="text-align: right;">1</td>
 <td style="text-align: right;">112.6</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2018</td>
-<td style="text-align: left;">2</td>
+<td style="text-align: right;">2</td>
 <td style="text-align: right;">134.5</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2018</td>
-<td style="text-align: left;">3</td>
+<td style="text-align: right;">3</td>
 <td style="text-align: right;">118.4</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2018</td>
-<td style="text-align: left;">4</td>
+<td style="text-align: right;">4</td>
 <td style="text-align: right;">131.8</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2018</td>
-<td style="text-align: left;">5</td>
+<td style="text-align: right;">5</td>
 <td style="text-align: right;">128.5</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2019</td>
-<td style="text-align: left;">1</td>
+<td style="text-align: right;">1</td>
 <td style="text-align: right;">123.0</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2019</td>
-<td style="text-align: left;">2</td>
+<td style="text-align: right;">2</td>
 <td style="text-align: right;">149.9</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2019</td>
-<td style="text-align: left;">3</td>
+<td style="text-align: right;">3</td>
 <td style="text-align: right;">118.0</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2019</td>
-<td style="text-align: left;">4</td>
+<td style="text-align: right;">4</td>
 <td style="text-align: right;">137.9</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2019</td>
-<td style="text-align: left;">5</td>
+<td style="text-align: right;">5</td>
 <td style="text-align: right;">122.4</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2020</td>
-<td style="text-align: left;">1</td>
+<td style="text-align: right;">1</td>
 <td style="text-align: right;">117.4</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2020</td>
-<td style="text-align: left;">2</td>
+<td style="text-align: right;">2</td>
 <td style="text-align: right;">135.9</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2020</td>
-<td style="text-align: left;">3</td>
+<td style="text-align: right;">3</td>
 <td style="text-align: right;">108.6</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2020</td>
-<td style="text-align: left;">4</td>
+<td style="text-align: right;">4</td>
 <td style="text-align: right;">131.7</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2020</td>
-<td style="text-align: left;">5</td>
+<td style="text-align: right;">5</td>
 <td style="text-align: right;">119.5</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2021</td>
-<td style="text-align: left;">1</td>
+<td style="text-align: right;">1</td>
 <td style="text-align: right;">113.5</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2021</td>
-<td style="text-align: left;">2</td>
+<td style="text-align: right;">2</td>
 <td style="text-align: right;">116.7</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2021</td>
-<td style="text-align: left;">3</td>
+<td style="text-align: right;">3</td>
 <td style="text-align: right;">115.6</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2021</td>
-<td style="text-align: left;">4</td>
+<td style="text-align: right;">4</td>
 <td style="text-align: right;">127.8</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2021</td>
-<td style="text-align: left;">5</td>
+<td style="text-align: right;">5</td>
 <td style="text-align: right;">127.8</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2022</td>
-<td style="text-align: left;">1</td>
+<td style="text-align: right;">1</td>
 <td style="text-align: right;">113.8</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2022</td>
-<td style="text-align: left;">2</td>
+<td style="text-align: right;">2</td>
 <td style="text-align: right;">121.2</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2022</td>
-<td style="text-align: left;">3</td>
+<td style="text-align: right;">3</td>
 <td style="text-align: right;">109.7</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2022</td>
-<td style="text-align: left;">4</td>
+<td style="text-align: right;">4</td>
 <td style="text-align: right;">138.3</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2022</td>
-<td style="text-align: left;">5</td>
+<td style="text-align: right;">5</td>
 <td style="text-align: right;">124.2</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2023</td>
-<td style="text-align: left;">1</td>
+<td style="text-align: right;">1</td>
 <td style="text-align: right;">125.6</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2023</td>
-<td style="text-align: left;">2</td>
+<td style="text-align: right;">2</td>
 <td style="text-align: right;">133.3</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2023</td>
-<td style="text-align: left;">3</td>
+<td style="text-align: right;">3</td>
 <td style="text-align: right;">108.7</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2023</td>
-<td style="text-align: left;">4</td>
+<td style="text-align: right;">4</td>
 <td style="text-align: right;">138.0</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2023</td>
-<td style="text-align: left;">5</td>
+<td style="text-align: right;">5</td>
 <td style="text-align: right;">119.0</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2024</td>
-<td style="text-align: left;">1</td>
+<td style="text-align: right;">1</td>
 <td style="text-align: right;">112.4</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2024</td>
-<td style="text-align: left;">2</td>
+<td style="text-align: right;">2</td>
 <td style="text-align: right;">136.2</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2024</td>
-<td style="text-align: left;">3</td>
+<td style="text-align: right;">3</td>
 <td style="text-align: right;">102.8</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2024</td>
-<td style="text-align: left;">4</td>
+<td style="text-align: right;">4</td>
 <td style="text-align: right;">137.1</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2024</td>
-<td style="text-align: left;">5</td>
+<td style="text-align: right;">5</td>
 <td style="text-align: right;">117.2</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2025</td>
-<td style="text-align: left;">1</td>
+<td style="text-align: right;">1</td>
 <td style="text-align: right;">113.8</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2025</td>
-<td style="text-align: left;">2</td>
+<td style="text-align: right;">2</td>
 <td style="text-align: right;">124.2</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2025</td>
-<td style="text-align: left;">3</td>
+<td style="text-align: right;">3</td>
 <td style="text-align: right;">104.2</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2025</td>
-<td style="text-align: left;">4</td>
+<td style="text-align: right;">4</td>
 <td style="text-align: right;">140.9</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2025</td>
-<td style="text-align: left;">5</td>
+<td style="text-align: right;">5</td>
 <td style="text-align: right;">118.2</td>
 </tr>
 </tbody>
@@ -4765,36 +4495,37 @@ Tableau 2: Taux de cancer du poumon sous format long pour 5 régions
 <div class="cell">
 <details class="code-fold">
 <summary>Afficher le code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Contrôles</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(taux_long<span class="sc">$</span>taux <span class="sc">&lt;=</span> <span class="dv">100000</span> <span class="sc">|</span> <span class="fu">is.na</span>(taux_long<span class="sc">$</span>taux))</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(<span class="fu">distinct</span>(taux_long, annee, region)) <span class="sc">==</span> <span class="fu">nrow</span>(taux_long))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Contrôles</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(taux_long<span class="sc">$</span>taux <span class="sc">&lt;=</span> <span class="dv">100000</span> <span class="sc">|</span> <span class="fu">is.na</span>(taux_long<span class="sc">$</span>taux))</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all.equal</span>(taux_long<span class="sc">$</span>taux, <span class="fu">as.numeric</span>(taux_long<span class="sc">$</span>taux)))</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(<span class="fu">distinct</span>(taux_long, annee, region)) <span class="sc">==</span> <span class="fu">nrow</span>(taux_long))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
 <section id="figure" class="level2">
 <h2 class="anchored" data-anchor-id="figure">Figure</h2>
-<p>La <a href="#fig-cancer" class="quarto-xref">figure 1</a> représente les effectifs du <a href="#tbl-long" class="quarto-xref">tableau 2</a> pour 5 régions administratives</p>
+<p>La <a href="#fig-cancer" class="quarto-xref">figure 1</a> représente les effectifs du <a href="#tbl-long" class="quarto-xref">tableau 1</a> pour 5 régions administratives</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Afficher le code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>taux_long_reduit <span class="sc">%&gt;%</span> </span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">region =</span> <span class="fu">factor</span>(</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>      region,</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;1&quot;</span>, <span class="st">&quot;2&quot;</span>, <span class="st">&quot;3&quot;</span>, <span class="st">&quot;4&quot;</span>, <span class="st">&quot;5&quot;</span>),</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;Bas-Saint-Laurent&quot;</span>, <span class="st">&quot;Saguenay-Lac-Saint-Jean&quot;</span>, </span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>                 <span class="st">&quot;Capitale-Nationale&quot;</span>, <span class="st">&quot;Mauricie et Centre-du-Québec&quot;</span>, <span class="st">&quot;Estrie&quot;</span>)</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>( <span class="fu">aes</span>(<span class="at">x=</span>annee, <span class="at">y=</span>taux, <span class="at">group=</span>region, <span class="at">color=</span>region)) <span class="sc">+</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span> </span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_discrete</span>(<span class="at">limits =</span> <span class="fu">seq</span>(<span class="dv">2015</span>, <span class="dv">2024</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Taux d&#39;incidence du cancer du poumon de 2015 à 2024&quot;</span>,</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Année&quot;</span>, </span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Taux d&#39;incidence (/100 000)&quot;</span>,</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">colour =</span> <span class="st">&quot;Région&quot;</span></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>taux_long_reduit <span class="sc">%&gt;%</span> </span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">region =</span> <span class="fu">factor</span>(</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>      region,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;1&quot;</span>, <span class="st">&quot;2&quot;</span>, <span class="st">&quot;3&quot;</span>, <span class="st">&quot;4&quot;</span>, <span class="st">&quot;5&quot;</span>),</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;Bas-Saint-Laurent&quot;</span>, <span class="st">&quot;Saguenay-Lac-Saint-Jean&quot;</span>, </span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>                 <span class="st">&quot;Capitale-Nationale&quot;</span>, <span class="st">&quot;Mauricie et Centre-du-Québec&quot;</span>, <span class="st">&quot;Estrie&quot;</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>( <span class="fu">aes</span>(<span class="at">x=</span>annee, <span class="at">y=</span>taux, <span class="at">group=</span>region, <span class="at">color=</span>region)) <span class="sc">+</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span> </span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_discrete</span>(<span class="at">limits =</span> <span class="fu">seq</span>(<span class="dv">2015</span>, <span class="dv">2024</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Taux d&#39;incidence du cancer du poumon de 2015 à 2024&quot;</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Année&quot;</span>, </span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Taux d&#39;incidence (/100 000)&quot;</span>,</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">colour =</span> <span class="st">&quot;Région&quot;</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-cancer" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Évolution du taux d&#39;incidence de cancer du poumon (/100 000) de 2015 à 2024 pour 5 régions administratives.">

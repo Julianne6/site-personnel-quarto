@@ -31,61 +31,51 @@ library(purrr)
 
 # Importation des données de cancer
 localisation_cancer_combine <- "data/donnees_cancer.csv"
-filenames <- list.files("data", include.dirs = FALSE, recursive = TRUE, pattern = "region.*.csv")
-data_list <- lapply(file.path("data", filenames), FUN = read_csv, locale = locale(decimal_mark = ","))
+if (!file.exists(file.path(localisation_cancer_combine))){
+  filenames <- list.files("data", include.dirs = FALSE, recursive = TRUE, pattern = "region.*.csv")
+  data_list <- lapply(file.path("data", filenames), FUN = read_csv, locale = locale(decimal_mark = ","))
 
-# Jointure des données
-taux_cancer <- data.frame(
-  annee = seq(2015, 2025)
-)
-taux_cancer <- reduce(
-  data_list,
-  function(acc, csv) {
-    colnames(csv) <- c("annee", "taux_reel", "taux_projete")
-    csv <- csv |>
-      mutate(
-        taux_utile = ifelse(annee == 2025, taux_projete, taux_reel)
+  # Jointure des données
+  taux_cancer <- data.frame(
+    annee = seq(2015, 2025)
+  )
+  taux_cancer <- reduce(
+    data_list,
+    function(acc, csv) {
+      colnames(csv) <- c("annee", "taux_reel", "taux_projete")
+      csv <- csv |>
+        mutate(
+          taux_utile = ifelse(annee == 2025, taux_projete, taux_reel)
+        )
+      left_join(
+        acc,
+        select(csv, annee, taux_utile),
+        by = "annee"
       )
-    left_join(
-      acc,
-      select(csv, annee, taux_utile), 
-      by = "annee"
+    },
+    .init = taux_cancer
+  )
+
+  colnames(taux_cancer) <- c("annee", seq(1,16))
+
+  # Mise en forme longue
+  taux_long <- taux_cancer |>
+    pivot_longer(
+      cols = as.character(seq(1, 16)),
+      names_to = "region",
+      values_to = "taux"
     )
-  },
-  .init = taux_cancer
-)
 
-colnames(taux_cancer) <- c("annee", seq(1,16))
+  # Écriture du csv
+  write_csv(taux_long, localisation_cancer_combine)
 
-
-```
-
-## Tableau (format large)
-
-Le @tbl-taux montre les taux d'incidence de cancer (/100 000) de 2015 à 2024.
-
-```{r}
-#| label: tbl-taux
-#| tbl-cap: "Taux de cancer par année et par région"
-
-kable(taux_cancer, digits = 1)
-```
-
-
-
-```{r}
-# Mise en forme longue
-taux_long <- taux_cancer |>
-  pivot_longer(
-    cols = as.character(seq(1, 16)),
-    names_to = "region",
-    values_to = "taux"
-  ) 
-
-# Écriture du csv
-write_csv(taux_long, localisation_cancer_combine)
+} else {
+  print("Fusion données cancer déjà faite.")
+  taux_long <- read_csv(localisation_cancer_combine)
+}
 
 ```
+
 
 ## Tableau (format long)
 
@@ -104,8 +94,8 @@ kable(taux_long_reduit, digits = 1)
 ```{r}
 # Contrôles
 stopifnot(taux_long$taux <= 100000 | is.na(taux_long$taux))
+stopifnot(all.equal(taux_long$taux, as.numeric(taux_long$taux)))
 stopifnot(nrow(distinct(taux_long, annee, region)) == nrow(taux_long))
-
 ```
 
 ## Figure
