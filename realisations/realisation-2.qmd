@@ -34,7 +34,7 @@ localisation_cancer_combine <- "data/donnees_cancer.csv"
 if (!file.exists(file.path(localisation_cancer_combine))){
   filenames <- list.files("data", include.dirs = FALSE, recursive = TRUE, pattern = "region.*.csv")
   data_list <- lapply(file.path("data", filenames), FUN = read_csv, locale = locale(decimal_mark = ","))
-
+  
   # Jointure des données
   taux_cancer <- data.frame(
     annee = seq(2015, 2025)
@@ -55,9 +55,9 @@ if (!file.exists(file.path(localisation_cancer_combine))){
     },
     .init = taux_cancer
   )
-
+  
   colnames(taux_cancer) <- c("annee", seq(1,16))
-
+  
   # Mise en forme longue
   taux_long <- taux_cancer |>
     pivot_longer(
@@ -65,7 +65,7 @@ if (!file.exists(file.path(localisation_cancer_combine))){
       names_to = "region",
       values_to = "taux"
     )
-
+  
   # Écriture du csv
   write_csv(taux_long, localisation_cancer_combine)
 

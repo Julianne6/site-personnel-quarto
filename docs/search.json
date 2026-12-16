@@ -11,7 +11,7 @@
     "href": "realisations/realisation-2.html",
     "title": "Réalisation 2 provenant du projet",
     "section": "",
-    "text": "Afficher le code\n# Importation des packages \nlibrary(readr)\nlibrary(dplyr)\nlibrary(tidyr)\nlibrary(ggplot2)\nlibrary(knitr)\nlibrary(purrr)\n\n# Importation des données de cancer\nlocalisation_cancer_combine &lt;- \"data/donnees_cancer.csv\"\nif (!file.exists(file.path(localisation_cancer_combine))){\n  filenames &lt;- list.files(\"data\", include.dirs = FALSE, recursive = TRUE, pattern = \"region.*.csv\")\n  data_list &lt;- lapply(file.path(\"data\", filenames), FUN = read_csv, locale = locale(decimal_mark = \",\"))\n\n  # Jointure des données\n  taux_cancer &lt;- data.frame(\n    annee = seq(2015, 2025)\n  )\n  taux_cancer &lt;- reduce(\n    data_list,\n    function(acc, csv) {\n      colnames(csv) &lt;- c(\"annee\", \"taux_reel\", \"taux_projete\")\n      csv &lt;- csv |&gt;\n        mutate(\n          taux_utile = ifelse(annee == 2025, taux_projete, taux_reel)\n        )\n      left_join(\n        acc,\n        select(csv, annee, taux_utile),\n        by = \"annee\"\n      )\n    },\n    .init = taux_cancer\n  )\n\n  colnames(taux_cancer) &lt;- c(\"annee\", seq(1,16))\n\n  # Mise en forme longue\n  taux_long &lt;- taux_cancer |&gt;\n    pivot_longer(\n      cols = as.character(seq(1, 16)),\n      names_to = \"region\",\n      values_to = \"taux\"\n    )\n\n  # Écriture du csv\n  write_csv(taux_long, localisation_cancer_combine)\n\n} else {\n  print(\"Fusion données cancer déjà faite.\")\n  taux_long &lt;- read_csv(localisation_cancer_combine)\n}\n\n\n[1] \"Fusion données cancer déjà faite.\""
+    "text": "Afficher le code\n# Importation des packages \nlibrary(readr)\nlibrary(dplyr)\nlibrary(tidyr)\nlibrary(ggplot2)\nlibrary(knitr)\nlibrary(purrr)\n\n# Importation des données de cancer\nlocalisation_cancer_combine &lt;- \"data/donnees_cancer.csv\"\nif (!file.exists(file.path(localisation_cancer_combine))){\n  filenames &lt;- list.files(\"data\", include.dirs = FALSE, recursive = TRUE, pattern = \"region.*.csv\")\n  data_list &lt;- lapply(file.path(\"data\", filenames), FUN = read_csv, locale = locale(decimal_mark = \",\"))\n  \n  # Jointure des données\n  taux_cancer &lt;- data.frame(\n    annee = seq(2015, 2025)\n  )\n  taux_cancer &lt;- reduce(\n    data_list,\n    function(acc, csv) {\n      colnames(csv) &lt;- c(\"annee\", \"taux_reel\", \"taux_projete\")\n      csv &lt;- csv |&gt;\n        mutate(\n          taux_utile = ifelse(annee == 2025, taux_projete, taux_reel)\n        )\n      left_join(\n        acc,\n        select(csv, annee, taux_utile),\n        by = \"annee\"\n      )\n    },\n    .init = taux_cancer\n  )\n  \n  colnames(taux_cancer) &lt;- c(\"annee\", seq(1,16))\n  \n  # Mise en forme longue\n  taux_long &lt;- taux_cancer |&gt;\n    pivot_longer(\n      cols = as.character(seq(1, 16)),\n      names_to = \"region\",\n      values_to = \"taux\"\n    )\n  \n  # Écriture du csv\n  write_csv(taux_long, localisation_cancer_combine)\n\n} else {\n  print(\"Fusion données cancer déjà faite.\")\n  taux_long &lt;- read_csv(localisation_cancer_combine)\n}"
   },
   {
     "objectID": "realisations/realisation-2.html#tableau-format-long",
@@ -26,13 +26,6 @@
     "title": "Réalisation 2 provenant du projet",
     "section": "Figure",
     "text": "Figure\nLa figure 1 représente les effectifs du tableau 1 pour 5 régions administratives\n\n\nAfficher le code\ntaux_long_reduit %&gt;% \n  mutate(\n    region = factor(\n      region,\n      levels = c(\"1\", \"2\", \"3\", \"4\", \"5\"),\n      labels = c(\"Bas-Saint-Laurent\", \"Saguenay-Lac-Saint-Jean\", \n                 \"Capitale-Nationale\", \"Mauricie et Centre-du-Québec\", \"Estrie\")\n    )\n  ) %&gt;%\n  ggplot( aes(x=annee, y=taux, group=region, color=region)) +\n  geom_line() + \n  scale_x_discrete(limits = seq(2015, 2024, 2)) +\n  labs(\n    title = \"Taux d'incidence du cancer du poumon de 2015 à 2024\",\n    x = \"Année\", \n    y = \"Taux d'incidence (/100 000)\",\n    colour = \"Région\"\n  )\n\n\n\n\n\n\n\n\nFigure 1: Taux d’incidence de cancer (/100 000)"
-  },
-  {
-    "objectID": "realisations/data/SOURCES.html",
-    "href": "realisations/data/SOURCES.html",
-    "title": "Séismes près de Fidji",
-    "section": "",
-    "text": "Séismes près de Fidji\nFichier : seismes-fidji.csv.\nSource immédiate : datasets::quakes, distribué avec R 4.5.0, exporté le 13 octobre 2026 avec readr::write_csv(). Les 1 000 lignes et les cinq variables sont conservées sans modification. Une lecture du CSV a été comparée au tableau original.\nLa documentation de R Core Team, consultée le 13 octobre 2026, attribue les données au projet Harvard PRIM-H, qui les avait obtenues de John Woodhouse, Department of Geophysics, Harvard University. Elle situe les événements près de Fidji depuis 1964 et présente ce tableau comme un sous-échantillon d’un ensemble de 5 000 observations.\n\n\n\nVariable\nDéfinition\n\n\n\n\nlat\nLatitude de l’événement\n\n\nlong\nLongitude de l’événement\n\n\ndepth\nProfondeur, en kilomètres\n\n\nmag\nMagnitude\n\n\nstations\nNombre de stations ayant rapporté l’événement\n\n\n\nUne ligne représente un séisme. Le tableau ne fournit pas les dates individuelles, une durée précise de suivi ou une mesure de l’effort de détection. Son utilisation dans les supports est descriptive. Les deux classes de profondeur du laboratoire utilisent un seuil de 300 km choisi pour l’exercice. Ce seuil ne constitue pas une classification du risque sismique.\nPour recréer la copie depuis R :\nlibrary(readr)\n\ndir.create(\"donnees\", showWarnings = FALSE)\nwrite_csv(datasets::quakes, \"donnees/seismes-fidji.csv\")"
   },
   {
     "objectID": "index.html",
@@ -63,34 +56,6 @@
     "text": "Liens\n\nGitHub: https://github.com/Julianne6\nSite publié: https://julianne6.github.io/site-personnel-quarto/"
   },
   {
-    "objectID": "parcours.html",
-    "href": "parcours.html",
-    "title": "Parcours et compétences",
-    "section": "",
-    "text": "J’ai complété 2 ans au baccalauréat en bio-informatique, puis j’ai décidé de changer de programme et faire un baccalauréat en statistique et science des données. J’ai eu l’opportunité de réaliser 2 stages en analyse de données lorsque j’étais en bio-informatique, et j’ai réalisé un stage en statistique à l’été 2026."
-  },
-  {
-    "objectID": "parcours.html#parcours",
-    "href": "parcours.html#parcours",
-    "title": "Parcours et compétences",
-    "section": "",
-    "text": "J’ai complété 2 ans au baccalauréat en bio-informatique, puis j’ai décidé de changer de programme et faire un baccalauréat en statistique et science des données. J’ai eu l’opportunité de réaliser 2 stages en analyse de données lorsque j’étais en bio-informatique, et j’ai réalisé un stage en statistique à l’été 2026."
-  },
-  {
-    "objectID": "parcours.html#compétences",
-    "href": "parcours.html#compétences",
-    "title": "Parcours et compétences",
-    "section": "Compétences",
-    "text": "Compétences\n\nR et tidyverse\nPython\nSQL\nC++\nQuarto\nGit et GitHub\nVisualisation de données"
-  },
-  {
-    "objectID": "parcours.html#expériences-ou-formations",
-    "href": "parcours.html#expériences-ou-formations",
-    "title": "Parcours et compétences",
-    "section": "Expériences ou formations",
-    "text": "Expériences ou formations\n\nAuxiliaire de recherche à l’IBIS (2023-2024)\nAuxiliaire de recherche au Centre de recherche du CHU de Québec (été 2024)\nAuxiliaire de recherche à CERVO (été 2025)\nAuxiliaire de recherche à l’Université Laval (été 2026)"
-  },
-  {
     "objectID": "realisations.html",
     "href": "realisations.html",
     "title": "Réalisations",
@@ -117,6 +82,34 @@
     "title": "Réalisations",
     "section": "Justification technique courte",
     "text": "Justification technique courte\nOn visualise seulement 5 régions administratives, car les 17 régions administratives rendent le graphique chargé et difficile à interpréter."
+  },
+  {
+    "objectID": "parcours.html",
+    "href": "parcours.html",
+    "title": "Parcours et compétences",
+    "section": "",
+    "text": "J’ai complété 2 ans au baccalauréat en bio-informatique, puis j’ai décidé de changer de programme et faire un baccalauréat en statistique et science des données. J’ai eu l’opportunité de réaliser 2 stages en analyse de données lorsque j’étais en bio-informatique, et j’ai réalisé un stage en statistique à l’été 2026."
+  },
+  {
+    "objectID": "parcours.html#parcours",
+    "href": "parcours.html#parcours",
+    "title": "Parcours et compétences",
+    "section": "",
+    "text": "J’ai complété 2 ans au baccalauréat en bio-informatique, puis j’ai décidé de changer de programme et faire un baccalauréat en statistique et science des données. J’ai eu l’opportunité de réaliser 2 stages en analyse de données lorsque j’étais en bio-informatique, et j’ai réalisé un stage en statistique à l’été 2026."
+  },
+  {
+    "objectID": "parcours.html#compétences",
+    "href": "parcours.html#compétences",
+    "title": "Parcours et compétences",
+    "section": "Compétences",
+    "text": "Compétences\n\nR et tidyverse\nPython\nSQL\nC++\nQuarto\nGit et GitHub\nVisualisation de données"
+  },
+  {
+    "objectID": "parcours.html#expériences-ou-formations",
+    "href": "parcours.html#expériences-ou-formations",
+    "title": "Parcours et compétences",
+    "section": "Expériences ou formations",
+    "text": "Expériences ou formations\n\nAuxiliaire de recherche à l’IBIS (2023-2024)\nAuxiliaire de recherche au Centre de recherche du CHU de Québec (été 2024)\nAuxiliaire de recherche à CERVO (été 2025)\nAuxiliaire de recherche à l’Université Laval (été 2026)"
   },
   {
     "objectID": "realisations/realisation-1.html",
@@ -166,5 +159,12 @@
     "title": "Mon rapport sur la profondeur des séismes",
     "section": "Reproduction",
     "text": "Reproduction\nPour refaire ce rapport, conserver le fichier .qmd et le dossier donnees/ ensemble. Les bibliothèques utilisées sont readr, dplyr, ggplot2 et knitr.\nIl faut utiliser la commande suivante pour visualiser le rapport:\nquarto render realisation-1.qmd\nPour vérifier que le rapport fonctionne, la session R a été redémarrée et le rendu a été refait. De plus, ce document et les données ont été copiées dans un autre répertoire, et le rendu a été refait. Dans les deux cas, le rapport HTML contenait tous les éléments."
+  },
+  {
+    "objectID": "realisations/data/SOURCES.html",
+    "href": "realisations/data/SOURCES.html",
+    "title": "Séismes près de Fidji",
+    "section": "",
+    "text": "Séismes près de Fidji\nFichier : seismes-fidji.csv.\nSource immédiate : datasets::quakes, distribué avec R 4.5.0, exporté le 13 octobre 2026 avec readr::write_csv(). Les 1 000 lignes et les cinq variables sont conservées sans modification. Une lecture du CSV a été comparée au tableau original.\nLa documentation de R Core Team, consultée le 13 octobre 2026, attribue les données au projet Harvard PRIM-H, qui les avait obtenues de John Woodhouse, Department of Geophysics, Harvard University. Elle situe les événements près de Fidji depuis 1964 et présente ce tableau comme un sous-échantillon d’un ensemble de 5 000 observations.\n\n\n\nVariable\nDéfinition\n\n\n\n\nlat\nLatitude de l’événement\n\n\nlong\nLongitude de l’événement\n\n\ndepth\nProfondeur, en kilomètres\n\n\nmag\nMagnitude\n\n\nstations\nNombre de stations ayant rapporté l’événement\n\n\n\nUne ligne représente un séisme. Le tableau ne fournit pas les dates individuelles, une durée précise de suivi ou une mesure de l’effort de détection. Son utilisation dans les supports est descriptive. Les deux classes de profondeur du laboratoire utilisent un seuil de 300 km choisi pour l’exercice. Ce seuil ne constitue pas une classification du risque sismique.\nPour recréer la copie depuis R :\nlibrary(readr)\n\ndir.create(\"donnees\", showWarnings = FALSE)\nwrite_csv(datasets::quakes, \"donnees/seismes-fidji.csv\")"
   }
 ]
