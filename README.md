@@ -45,4 +45,4 @@ Consignes : https://aureliennicosiaulaval.github.io/programmation-pour-la-scienc
 - Site publié: <https://julianne6.github.io/site-personnel-quarto/>
 - Réalisation du portfolio: <https://github.com/STT-4230-6230/portfolio-stt4230-jufre48/blob/main/semaines/semaine-07/rapport.qmd>
 - Réalisation du projet: <https://github.com/STT-4230-6230/projet-stt4230-6230-a2026-equipe-03/blob/main/scripts/merge_donnees_cancer.R>
-- Commit à évaluer: 
+- Commit à évaluer: 5535d9d
